@@ -1,0 +1,131 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora Pro</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100vh;display:grid;
+  place-items:center;background:#0b1020;
+  font-family:Arial,sans-serif;color:white;
+}
+.calculator{
+  width:min(92vw,370px);padding:24px;
+  background:#151d2d;border-radius:24px;
+  box-shadow:0 20px 60px #0008;
+}
+h2{text-align:center;color:#60a5fa}
+#display{
+  width:100%;height:100px;margin:12px 0 20px;
+  background:#202b3d;border:0;border-radius:14px;
+  color:white;text-align:right;padding:15px;
+  font-size:38px;outline:none;
+}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+button{
+  height:65px;border:0;border-radius:13px;
+  background:#29364b;color:white;font-size:22px;
+  cursor:pointer;
+}
+button:active{transform:scale(.95)}
+.operator{background:#354d70}
+.equal{background:#2563eb}
+.clear{background:#9f3549}
+</style>
+</head>
+<body>
+<div class="calculator">
+  <h2>CALCULADORA PRO</h2>
+  <input id="display" value="0" readonly>
+  <div class="keys">
+    <button class="clear" onclick="clearAll()">AC</button>
+    <button onclick="sign()">±</button>
+    <button onclick="percent()">%</button>
+    <button class="operator" onclick="op('/')">÷</button>
+
+    <button onclick="digit('7')">7</button>
+    <button onclick="digit('8')">8</button>
+    <button onclick="digit('9')">9</button>
+    <button class="operator" onclick="op('*')">×</button>
+
+    <button onclick="digit('4')">4</button>
+    <button onclick="digit('5')">5</button>
+    <button onclick="digit('6')">6</button>
+    <button class="operator" onclick="op('-')">−</button>
+
+    <button onclick="digit('1')">1</button>
+    <button onclick="digit('2')">2</button>
+    <button onclick="digit('3')">3</button>
+    <button class="operator" onclick="op('+')">+</button>
+
+    <button onclick="backspace()">⌫</button>
+    <button onclick="digit('0')">0</button>
+    <button onclick="decimal()">.</button>
+    <button class="equal" onclick="calculate()">=</button>
+  </div>
+</div>
+<script>
+const display=document.getElementById('display');
+let current='0', previous=null, operator=null, fresh=false;
+
+function render(){display.value=current}
+function digit(n){
+ if(fresh){current=n;fresh=false}
+ else current=current==='0'?n:current+n;
+ render();
+}
+function decimal(){
+ if(fresh){current='0.';fresh=false}
+ else if(!current.includes('.'))current+='.';
+ render();
+}
+function clearAll(){
+ current='0';previous=null;operator=null;fresh=false;render();
+}
+function op(o){
+ if(operator && !fresh)calculate();
+ previous=Number(current);operator=o;fresh=true;
+}
+function calculate(){
+ if(operator===null||previous===null)return;
+ const a=previous,b=Number(current);
+ let result;
+ if(operator==='+')result=a+b;
+ if(operator==='-')result=a-b;
+ if(operator==='*')result=a*b;
+ if(operator==='/')result=b===0?'Error':a/b;
+ current=typeof result==='number'?
+   String(Number(result.toPrecision(12))):result;
+ previous=null;operator=null;fresh=true;render();
+}
+function sign(){
+ if(current!=='0'&&current!=='Error')
+ current=String(-Number(current));
+ render();
+}
+function percent(){
+ if(current!=='Error')current=String(Number(current)/100);
+ render();
+}
+function backspace(){
+ if(fresh)return;
+ current=current.length>1?current.slice(0,-1):'0';
+ if(current==='-')current='0';
+ render();
+}
+document.addEventListener('keydown',e=>{
+ if(/^[0-9]$/.test(e.key))digit(e.key);
+ else if(e.key==='. ')decimal();
+ else if(e.key==='.')decimal();
+ else if(['+','-','*','/'].includes(e.key))op(e.key);
+ else if(e.key==='Enter'||e.key==='=')calculate();
+ else if(e.key==='Escape')clearAll();
+ else if(e.key==='Backspace')backspace();
+});
+</script>
+</body>
+</html>
+
